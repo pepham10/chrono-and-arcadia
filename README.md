@@ -1,0 +1,43 @@
+# Chrono & Arcadia
+
+A turn-based RPG that runs entirely in your terminal. Choose classes for Chrono and Arcadia, survive 20 waves, and beat the boss waiting at every fifth one.
+
+## Run it
+
+Needs Python 3.8 or newer. No other dependencies.
+
+```bash
+python main.py      # use python3 on macOS/Linux
+```
+
+Type a number and press Enter. Ctrl+C quits (there is no saving).
+
+## Classes
+
+| Class | Role | Passive | Special moves |
+|---|---|---|---|
+| Piercer | Deadly gunslinger | Crits, lifesteal | Twin Guns, Deadeye |
+| Blade | Swift swordmaster | Bleed, lifesteal | Crescent Slash, Shadow Veil |
+| Dark Knight | Armored vanguard | Stun, wards | Skull Crush, Challenge |
+| Warlock | Dark spellcaster (mana) | Debuff, wards | Lightning, Radiance |
+| Divine | Holy healer (mana) | Mends allies | Bless, Aegis |
+
+## The campaign
+
+| Waves | Area | Enemy trait | Boss |
+|---|---|---|---|
+| 1-5 | Bone Fields | Bleed | Bone Colossus |
+| 6-10 | Magic Academy | Debuffs | Archmage Veyra |
+| 11-15 | Dark Order | Stun | Dread Commander |
+| 16-20 | Holy Empire | Crits | Seraph Emperor |
+
+- HP and mana carry over between waves. Heal at camp.
+- A fallen champion stays down until you use a Phoenix Down or beat a boss.
+- Beating a boss restores 50% HP to both (even if fallen) and all mana.
+- Bosses become enraged at half health.
+- You can only carry a few of each item.
+- Chrono and Arcadia share one bag and one gold pouch.
+- The shop always stocks at least one healing potion.
+- Too easy or too hard? Change `DIFFICULTY` at the top of `enemies.py`.
+- Run it from the project folder, in a terminal at least 80 columns wide.
+- Turn order follows speed: faster units act more often.
