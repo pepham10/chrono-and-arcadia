@@ -25,10 +25,12 @@ def advance(units):
     return actor
 
 
-def row(unit, gauge, acting):
+def row(unit, gauge, acting, width):
     """One line: name, health, then the turn meter."""
-    paint = ui.cyan if unit.is_champion else ui.red
-    name = paint(f"{unit.name:<22.22}")
+    def paint(text):  # champions are cyan, enemies wear their area's color
+        return ui.paint(text, "36" if unit.is_champion else unit.color)
+
+    name = paint(f"{unit.name:<{width}}")
     hp = f"{ui.bar(unit.hp, unit.max_hp, 10)} {unit.hp:>4}/{unit.max_hp:<4}"
     if not unit.alive:
         return f"{name} {hp} {ui.red('(down)')}"
@@ -49,8 +51,9 @@ def details(unit):
 
 def meters(units, gauges, actor):
     lines = []
+    width = max(22, max(len(u.name) for u in units))
     for unit in units:
-        lines.append(row(unit, gauges.get(unit, 0), unit is actor))
+        lines.append(row(unit, gauges.get(unit, 0), unit is actor, width))
         lines.append(details(unit))
     return lines
 

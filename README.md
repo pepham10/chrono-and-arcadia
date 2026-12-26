@@ -34,7 +34,7 @@ Type a number and press Enter. Ctrl+C quits (there is no saving).
 - HP and mana carry over between waves. Heal at camp.
 - A fallen champion stays down until you use a Phoenix Down or beat a boss.
 - Beating a boss restores 50% HP to both (even if fallen) and all mana.
-- Bosses become enraged at half health.
+- Each boss enters a second phase at half health.
 - You can only carry a few of each item.
 - Chrono and Arcadia share one bag and one gold pouch.
 - The shop always stocks at least one healing potion.

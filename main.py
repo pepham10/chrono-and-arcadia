@@ -2,7 +2,7 @@
 import random
 
 import ui
-from art import BOSSES, MOBS
+import art
 from combat import battle
 from enemies import SECTIONS, make_wave
 from champions import CLASSES
@@ -112,7 +112,7 @@ def play():
         area = (wave - 1) // 5
         ui.divider(f"WAVE {wave}/{FINAL_WAVE}  {SECTIONS[area][0]}{'  ** BOSS **' if boss else ''}")
         foes = make_wave(wave)
-        ui.say(ui.red(BOSSES[foes[0].name]) if boss else ui.yellow(MOBS[area]))
+        print(art.draw(art.BOSSES[foes[0].name] if boss else art.MOBS[area], area, two_tone=boss))
         ui.say("  Enemies: " + ", ".join(f.name for f in foes))
         ui.pause()
 
