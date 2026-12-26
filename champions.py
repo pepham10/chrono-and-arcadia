@@ -121,7 +121,7 @@ class Piercer(Champion):
 class Blade(Champion):
     title = "Blade"
     blurb = "Swift swordmaster. 25% bleed on attack, plus lifesteal."
-    base = (1030, 190, 105, 150)
+    base = (1040, 195, 105, 150)
     lifesteal = 0.25
     specials = [("Crescent Slash", "Strike all enemies, 55% bleed", 3, 0, "slash"),
                 ("Shadow Veil", "Vanish for 1-2 turns and ambush from the shadows", 4, 0, "veil")]
@@ -156,10 +156,10 @@ class Blade(Champion):
 class DarkKnight(Champion):
     title = "Dark Knight"
     blurb = "Armored vanguard. 12% stun on attack, plus protective wards."
-    base = (1290, 190, 210, 95)
+    base = (1260, 175, 205, 95)
     shield_chance = 0.35
     def_boost = 1.5
-    specials = [("Skull Crush", "Heavy blow that stuns (50% vs. bosses)", 3, 0, "crush"),
+    specials = [("Skull Crush", "Delays and stuns (50% vs. bosses)", 3, 0, "crush"),
                 ("Challenge", "Taunt enemies and gain +50% DEF", 4, 0, "challenge")]
 
     def __init__(self, who):
@@ -174,6 +174,10 @@ class DarkKnight(Champion):
         if target is None:
             return False
         self.hit(target, 1.6)
+        if target.alive:
+            target.shift(-0.25)
+        if target.alive:
+            target.shift(-0.20)
         if target.alive and (not target.boss or random.random() < 0.5):
             target.add_stun()
         return True
@@ -194,10 +198,10 @@ class DarkKnight(Champion):
 class Warlock(Champion):
     title = "Warlock"
     blurb = "Dark spellcaster (mana). 20% debuff, plus protective wards."
-    base = (1110, 265, 105, 110)
+    base = (1120, 280, 105, 110)
     shield_chance = 0.25
     max_mana = 200
-    specials = [("Lightning", "Powerful bolt, 70% debuff", 1, 45, "lightning"),
+    specials = [("Lightning", "Bolt: 70% debuff, delays target", 1, 45, "lightning"),
                 ("Radiance", "Sear all enemies with light", 2, 80, "radiance")]
 
     def __init__(self, who):
@@ -226,9 +230,9 @@ class Divine(Champion):
     title = "Divine"
     blurb = "Holy healer (mana). 25% chance each turn to mend an ally."
     base = (1400, 120, 75, 115)
-    heal_power = 0.82  # scales every heal and shield
+    heal_power = 0.76  # scales every heal and shield
     max_mana = 220
-    specials = [("Bless", "Heal Chrono or Arcadia", 1, 40, "bless"),
+    specials = [("Bless", "Heal; an ally also acts sooner", 1, 40, "bless"),
                 ("Aegis", "Shield the duo for 2-5 turns", 2, 70, "aegis")]
 
     def __init__(self, who):
@@ -239,6 +243,8 @@ class Divine(Champion):
         if target is None:
             return False
         target.heal(int(self.max_hp * random.uniform(0.145, 0.195) * self.heal_power))
+        if target is not self:
+            target.shift(0.15)
         return True
 
     def aegis(self, foes, allies):

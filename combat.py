@@ -1,36 +1,15 @@
 """The turn order and the battle loop."""
 import random
 
+import screen
 import ui
 from items import roll_drops, use_item
-
-
-def next_unit(units):
-    """Each unit's gauge fills at its speed. The first to reach 1000 acts."""
-    def wait(u):
-        return (1000 - u.gauge) / u.get_speed()
-    actor = min(units, key=lambda u: (wait(u), random.random()))
-    passed = wait(actor)
-    for u in units:
-        u.gauge += passed * u.get_speed()
-    actor.gauge = 0
-    return actor
-
-
-def show(champions, foes):
-    ui.divider()
-    for f in foes:
-        ui.say("  " + ui.status_line(f))
-    ui.say("\n  " + "- " * 27 + "\n")
-    for h in champions:
-        ui.say("  " + ui.status_line(h))
 
 
 def champion_turn(champion, champions, foes, bag):
     if getattr(champion, "aiming", False):
         champion.fire(foes)
         return
-    show(champions, foes)
     while True:
         choice = ui.menu(f"{ui.bold(champion.name)}'s turn", ["Attack", "Special move", "Pass", "Items"])
         if choice == 0 and champion.attack(foes, champions):
@@ -44,14 +23,20 @@ def champion_turn(champion, champions, foes, bag):
             return
 
 
-def battle(champions, foes, bag):
+def battle(champions, foes, bag, title="BATTLE"):
     """Fight until one side is down. Returns True if the champions win."""
     for unit in champions + foes:
         unit.gauge = random.uniform(0, 200)
     remaining = list(foes)
+    ui.LOG.clear()
 
     while remaining and any(h.alive for h in champions):
-        actor = next_unit([u for u in champions + remaining if u.alive])
+        units = remaining + [h for h in champions if h.alive]
+        before = {u: u.gauge for u in units}
+        actor = screen.advance(units)
+        screen.show(title, champions, remaining, before, actor, ui.LOG)
+        actor.gauge = 0
+        ui.LOG.clear()
         ui.say("\n" + ui.bold(f">> {actor.name}"))
         active = list(actor.fx)
         if actor.is_champion:

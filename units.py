@@ -19,6 +19,12 @@ class Unit:
         self.fx = {}      # effect name -> turns left
         self.bleeds = []  # each entry is [damage, turns left]
 
+    def shift(self, amount):
+        """Move the turn meter: 0.25 is a quarter forward, -0.25 a quarter back."""
+        self.gauge = max(0, min(999, self.gauge + amount * 1000))
+        way = "surges forward" if amount > 0 else "is pushed back"
+        ui.say(f"  {self.name} {way} on the turn meter.")
+
     @property
     def alive(self):
         return self.hp > 0

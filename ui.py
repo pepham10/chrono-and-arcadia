@@ -17,8 +17,12 @@ def cyan(t): return paint(t, "36")
 def bold(t): return paint(t, "1")
 
 
+LOG = []  # recent messages, shown again after the screen is redrawn
+
+
 def say(text=""):
     print(text)
+    LOG.append(str(text))
 
 
 def divider(title=""):
@@ -46,15 +50,15 @@ def pause():
 
 def menu(title, options, back=False):
     """Show numbered options. Returns the chosen index, or None for 'back'."""
-    say(f"\n{title}")
+    print(f"\n{title}")
     for i, option in enumerate(options, 1):
-        say(f"  {i}. {option}")
+        print(f"  {i}. {option}")
     if back:
-        say("  0. Back")
+        print("  0. Back")
     while True:
         choice = input("> ").strip()
         if back and choice == "0":
             return None
         if choice.isdecimal() and 1 <= int(choice) <= len(options):
             return int(choice) - 1
-        say("  Type one of the numbers above.")
+        print("  Type one of the numbers above.")

@@ -5,7 +5,7 @@ import ui
 from units import Unit, hit
 
 DIFFICULTY = 1.0                    # multiplies everything below
-AREA_POWER = [1.61, 1.48, 1.34, 1.30]   # enemy strength in each area
+AREA_POWER = [1.63, 1.49, 1.33, 1.31]   # enemy strength in each area
 
 # (area name, effect on hit, chance, weak enemies, medium, elite, boss)
 SECTIONS = [
@@ -87,6 +87,8 @@ class Enemy(Unit):
                     # area moves only apply their effect half the time
                     applied = effect if not everyone or random.random() < 0.5 else None
                     self.strike(champion, power, applied)
+                    if name == "Shackling Blow" and champion.alive:
+                        champion.shift(-0.30)
                 return
         ui.say(f"  {self.name} attacks {target.name}.")
         self.strike(target)

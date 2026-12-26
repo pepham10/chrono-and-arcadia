@@ -40,4 +40,13 @@ Type a number and press Enter. Ctrl+C quits (there is no saving).
 - The shop always stocks at least one healing potion.
 - Too easy or too hard? Change `DIFFICULTY` at the top of `enemies.py`.
 - Run it from the project folder, in a terminal at least 80 columns wide.
-- Turn order follows speed: faster units act more often.
+
+## The turn meter
+
+Every unit's meter fills at its speed, and the first one to fill acts. The `Then:` line shows the next five turns. Some moves change it:
+
+- Lightning, Skull Crush and the Dread Commander's Shackling Blow push a target back.
+- Bless moves your ally forward.
+- Haste Draught makes a meter fill faster.
+
+Run `python main.py --fast` to turn off the meter animation.

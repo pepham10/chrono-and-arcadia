@@ -89,7 +89,8 @@ def play():
         ui.say("  Enemies: " + ", ".join(f.name for f in foes))
         ui.pause()
 
-        if not battle(champions, foes, bag):
+        title = f"WAVE {wave}/{FINAL_WAVE}  {SECTIONS[area][0]}{'  ** BOSS **' if boss else ''}"
+        if not battle(champions, foes, bag, title):
             ui.say(ui.red(f"\nDEFEAT. Chrono and Arcadia have fallen on wave {wave}."))
             return
         if wave == FINAL_WAVE:
