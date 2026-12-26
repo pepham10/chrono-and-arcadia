@@ -5,7 +5,7 @@ import ui
 
 NAMES = {"atk_down": "ATK down", "def_down": "DEF down", "atk_up": "ATK x2",
          "def_up": "DEF up", "haste": "Haste", "stun": "Stunned",
-         "shield": "Shield", "hidden": "Hidden", "taunted": "Taunted"}
+         "shield": "Shield", "hidden": "Hidden", "taunted": "Taunted", "guard": "Guarding"}
 
 
 class Unit:
@@ -52,6 +52,8 @@ class Unit:
 
     def take(self, amount):
         """Apply damage, using up any shield first."""
+        if "guard" in self.fx:
+            amount = int(amount * 0.6)
         blocked = min(self.shield, amount)
         self.shield -= blocked
         if self.shield <= 0:

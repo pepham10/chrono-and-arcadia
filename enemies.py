@@ -5,7 +5,7 @@ import ui
 from units import Unit, hit
 
 DIFFICULTY = 1.0                    # multiplies everything below
-AREA_POWER = [1.63, 1.49, 1.33, 1.31]   # enemy strength in each area
+AREA_POWER = [1.77, 1.62, 1.43, 1.38]   # enemy strength in each area
 
 # (area name, effect on hit, chance, weak enemies, medium, elite, boss)
 SECTIONS = [
@@ -45,6 +45,18 @@ class Enemy(Unit):
         self.taunter = None
         self.healed = False
         self.enraged = False
+        self.charging = False
+
+    def status(self):
+        warning = f" CHARGING {BOSS_MOVES[self.name][0]}!" if self.charging else ""
+        return super().status() + ui.yellow(warning)
+
+    def add_stun(self):
+        super().add_stun()
+        if self.charging:
+            self.charging = False
+            self.cooldown = 2
+            ui.say(ui.yellow(f"  {self.name}'s charge is broken!"))
 
     def strike(self, target, power=1.0, effect=None):
         hit(self, target, power)
@@ -78,20 +90,30 @@ class Enemy(Unit):
                 ui.say(ui.yellow(f"  {self.name} calls on Divine Mercy!"))
                 self.heal(int(self.max_hp * 0.15))
                 return
+            if self.charging:
+                self.unleash(targets, target)
+                return
             self.cooldown -= 1
-            if self.cooldown <= 0 and random.random() < 0.6:
-                name, power, everyone, effect = BOSS_MOVES[self.name]
-                self.cooldown = 3
-                ui.say(ui.red(ui.bold(f"  *** {self.name} uses {name}! ***")))
-                for champion in targets if everyone else [target]:
-                    # area moves only apply their effect half the time
-                    applied = effect if not everyone or random.random() < 0.5 else None
-                    self.strike(champion, power, applied)
-                    if name == "Shackling Blow" and champion.alive:
-                        champion.shift(-0.30)
+            if self.cooldown <= 0 and random.random() < 0.65:
+                self.charging = True
+                move = BOSS_MOVES[self.name][0]
+                ui.say(ui.yellow(ui.bold(f"  ... {self.name} begins charging {move}!")))
                 return
         ui.say(f"  {self.name} attacks {target.name}.")
         self.strike(target)
+
+    def unleash(self, targets, target):
+        """The boss's big move, one turn after it starts charging."""
+        name, power, everyone, effect = BOSS_MOVES[self.name]
+        self.charging = False
+        self.cooldown = 2
+        ui.say(ui.red(ui.bold(f"  *** {self.name} unleashes {name}! ***")))
+        for champion in targets if everyone else [target]:
+            # area moves only apply their effect half the time
+            applied = effect if not everyone or random.random() < 0.5 else None
+            self.strike(champion, power * 1.35, applied)
+            if name == "Shackling Blow" and champion.alive:
+                champion.shift(-0.30)
 
 
 def make_wave(wave):

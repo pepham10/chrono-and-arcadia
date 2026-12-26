@@ -11,13 +11,14 @@ def champion_turn(champion, champions, foes, bag):
         champion.fire(foes)
         return
     while True:
-        choice = ui.menu(f"{ui.bold(champion.name)}'s turn", ["Attack", "Special move", "Pass", "Items"])
+        choice = ui.menu(f"{ui.bold(champion.name)}'s turn", ["Attack", "Special move", "Guard (40% less damage until your next turn)", "Items"])
         if choice == 0 and champion.attack(foes, champions):
             return
         if choice == 1 and champion.use_special(foes, champions):
             return
         if choice == 2:
-            ui.say(f"  {champion.name} holds position.")
+            champion.fx["guard"] = 1
+            ui.say(f"  {champion.name} braces for impact.")
             return
         if choice == 3 and use_item(bag, champions, foes):
             return
@@ -38,6 +39,7 @@ def battle(champions, foes, bag, title="BATTLE"):
         actor.gauge = 0
         ui.LOG.clear()
         ui.say("\n" + ui.bold(f">> {actor.name}"))
+        actor.fx.pop("guard", None)  # a guard lasts until your next turn
         active = list(actor.fx)
         if actor.is_champion:
             for method in actor.cooldowns:

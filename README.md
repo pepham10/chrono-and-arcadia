@@ -41,9 +41,13 @@ Type a number and press Enter. Ctrl+C quits (there is no saving).
 - Too easy or too hard? Change `DIFFICULTY` at the top of `enemies.py`.
 - Run it from the project folder, in a terminal at least 80 columns wide.
 
+## Boss charges
+
+Bosses spend a turn charging their big move before unleashing it. Use that window: push them back on the meter, stun them to break the charge, shield up, or Guard.
+
 ## The turn meter
 
-Every unit's meter fills at its speed, and the first one to fill acts. The `Then:` line shows the next five turns. Some moves change it:
+Every unit's meter fills at its speed, and the first one to fill acts. Watch the meters to predict who is next. Some moves change it:
 
 - Lightning, Skull Crush and the Dread Commander's Shackling Blow push a target back.
 - Bless moves your ally forward.

@@ -79,7 +79,7 @@ class Champion(Unit):
 class Piercer(Champion):
     title = "Piercer"
     blurb = "Deadly gunslinger. 20% crit for double damage, plus lifesteal."
-    base = (850, 190, 80, 125)
+    base = (900, 210, 85, 125)
     lifesteal = 0.25
     specials = [("Twin Guns", "Two shots with +25% crit", 3, 0, "twin"),
                 ("Deadeye", "Take aim, then fire a devastating shot next turn", 4, 0, "aim")]
@@ -121,7 +121,7 @@ class Piercer(Champion):
 class Blade(Champion):
     title = "Blade"
     blurb = "Swift swordmaster. 25% bleed on attack, plus lifesteal."
-    base = (1040, 195, 105, 150)
+    base = (1060, 195, 105, 150)
     lifesteal = 0.25
     specials = [("Crescent Slash", "Strike all enemies, 55% bleed", 3, 0, "slash"),
                 ("Shadow Veil", "Vanish for 1-2 turns and ambush from the shadows", 4, 0, "veil")]
@@ -156,7 +156,7 @@ class Blade(Champion):
 class DarkKnight(Champion):
     title = "Dark Knight"
     blurb = "Armored vanguard. 12% stun on attack, plus protective wards."
-    base = (1260, 175, 205, 95)
+    base = (1200, 155, 200, 95)
     shield_chance = 0.35
     def_boost = 1.5
     specials = [("Skull Crush", "Delays and stuns (50% vs. bosses)", 3, 0, "crush"),
@@ -198,7 +198,7 @@ class DarkKnight(Champion):
 class Warlock(Champion):
     title = "Warlock"
     blurb = "Dark spellcaster (mana). 20% debuff, plus protective wards."
-    base = (1120, 280, 105, 110)
+    base = (1150, 290, 105, 110)
     shield_chance = 0.25
     max_mana = 200
     specials = [("Lightning", "Bolt: 70% debuff, delays target", 1, 45, "lightning"),
@@ -230,7 +230,7 @@ class Divine(Champion):
     title = "Divine"
     blurb = "Holy healer (mana). 25% chance each turn to mend an ally."
     base = (1400, 120, 75, 115)
-    heal_power = 0.76  # scales every heal and shield
+    heal_power = 0.86  # scales every heal and shield
     max_mana = 220
     specials = [("Bless", "Heal; an ally also acts sooner", 1, 40, "bless"),
                 ("Aegis", "Shield the duo for 2-5 turns", 2, 70, "aegis")]

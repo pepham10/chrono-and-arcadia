@@ -1,4 +1,4 @@
-"""The battle screen: health bars, the animated turn meter and the turn forecast."""
+"""The battle screen: health bars, and the animated turn meter."""
 import sys
 import time
 
@@ -23,20 +23,6 @@ def advance(units):
         u.gauge = min(1000, u.gauge + passed * u.get_speed())
     actor.gauge = 1000
     return actor
-
-
-def forecast(units, actor, turns=5):
-    """Who acts after this turn, if nothing changes anyone's meter or speed."""
-    gauges = {u: 0 if u is actor else u.gauge for u in units}
-    order = []
-    for _ in range(turns):
-        first = min(units, key=lambda u: (1000 - gauges[u]) / u.get_speed())
-        passed = (1000 - gauges[first]) / first.get_speed()
-        for u in units:
-            gauges[u] += passed * u.get_speed()
-        gauges[first] = 0
-        order.append(first.name)
-    return order
 
 
 def row(unit, gauge, acting):
@@ -87,6 +73,3 @@ def show(title, champions, foes, before, actor, history):
         if frame < frames:
             time.sleep(0.045)
             print(f"\033[{len(lines)}F", end="")  # jump back up and redraw
-
-    living = [u for u in units if u.alive]
-    print("\n  Then: " + " > ".join(n.split(" (")[0] for n in forecast(living, actor)))
