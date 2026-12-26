@@ -39,6 +39,8 @@ def bar(value, maximum, width=20):
 
 def status_line(unit, name_width=22):
     mana = f"  MP {unit.mana}/{unit.max_mana}" if getattr(unit, "max_mana", 0) else ""
+    if hasattr(unit, "ult"):
+        mana += f"  ULT {int(unit.ult)}%"
     down = red("  (down)") if not unit.alive else ""
     return (f"{unit.name:<{name_width}} {bar(unit.hp, unit.max_hp)} "
             f"{unit.hp:>4}/{unit.max_hp:<4}{mana}{unit.status()}{down}")

@@ -5,7 +5,7 @@ import ui
 from units import Unit, hit
 
 DIFFICULTY = 1.0                    # multiplies everything below
-AREA_POWER = [1.77, 1.62, 1.43, 1.38]   # enemy strength in each area
+AREA_POWER = [1.91, 1.80, 1.60, 1.54]   # enemy strength in each area
 
 # (area name, effect on hit, chance, weak enemies, medium, elite, boss)
 SECTIONS = [
@@ -62,6 +62,9 @@ class Enemy(Unit):
         hit(self, target, power)
         if not target.alive:
             return
+        if "bastion" in target.fx and self.alive:
+            ui.say(f"  {target.name} counters!")
+            target.hit(self, 0.9)
         if effect is None and random.random() < self.chance:
             effect = self.effect
         if effect == "bleed":
@@ -79,6 +82,7 @@ class Enemy(Unit):
         target = random.choice(targets)
         if "taunted" in self.fx and self.taunter in targets:
             target = self.taunter
+        target = next((h for h in targets if "bastion" in h.fx), target)
 
         if self.boss:
             if not self.enraged and self.hp < self.max_hp * 0.5:
@@ -111,7 +115,7 @@ class Enemy(Unit):
         for champion in targets if everyone else [target]:
             # area moves only apply their effect half the time
             applied = effect if not everyone or random.random() < 0.5 else None
-            self.strike(champion, power * 1.35, applied)
+            self.strike(champion, power * 1.2, applied)
             if name == "Shackling Blow" and champion.alive:
                 champion.shift(-0.30)
 

@@ -41,7 +41,10 @@ def row(unit, gauge, acting):
 def details(unit):
     """A second line for mana, speed and status effects."""
     mana = f"MP {unit.mana}/{unit.max_mana}  " if getattr(unit, "max_mana", 0) else ""
-    return f"    SPD {int(unit.get_speed())}  {mana}{unit.status().strip()}"
+    ult = ""
+    if unit.is_champion:
+        ult = ui.yellow("ULT READY  ") if unit.ult >= 100 else f"ULT {int(unit.ult)}%  "
+    return f"    SPD {int(unit.get_speed())}  {ult}{mana}{unit.status().strip()}"
 
 
 def meters(units, gauges, actor):

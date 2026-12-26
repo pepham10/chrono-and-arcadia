@@ -11,7 +11,12 @@ def champion_turn(champion, champions, foes, bag):
         champion.fire(foes)
         return
     while True:
-        choice = ui.menu(f"{ui.bold(champion.name)}'s turn", ["Attack", "Special move", "Guard (40% less damage until your next turn)", "Items"])
+        ready = ui.yellow("READY!") if champion.ult >= 100 else f"{int(champion.ult)}%"
+        choice = ui.menu(f"{ui.bold(champion.name)}'s turn", [
+            "Attack", "Special move", "Guard (40% less damage until your next turn)", "Items",
+            f"ULTIMATE {champion.ultimate_name} [{ready}]: {champion.ultimate_desc}"])
+        if choice == 4 and champion.use_ultimate(foes, champions):
+            return
         if choice == 0 and champion.attack(foes, champions):
             return
         if choice == 1 and champion.use_special(foes, champions):
@@ -46,6 +51,8 @@ def battle(champions, foes, bag, title="BATTLE"):
                 actor.cooldowns[method] = max(0, actor.cooldowns[method] - 1)
             if actor.max_mana:
                 actor.mana = min(actor.max_mana, actor.mana + random.randint(12, 22))
+        if actor.is_champion:
+            actor.attacked = False
         actor.tick_bleeds()
 
         if actor.alive:
@@ -61,6 +68,8 @@ def battle(champions, foes, bag, title="BATTLE"):
             else:
                 actor.act(champions)
             actor.end_turn(active)
+            if actor.is_champion:
+                actor.gain(5 + (4 if actor.attacked else 0))
 
         for foe in [f for f in remaining if not f.alive]:
             remaining.remove(foe)

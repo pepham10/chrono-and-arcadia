@@ -5,7 +5,8 @@ import ui
 
 NAMES = {"atk_down": "ATK down", "def_down": "DEF down", "atk_up": "ATK x2",
          "def_up": "DEF up", "haste": "Haste", "stun": "Stunned",
-         "shield": "Shield", "hidden": "Hidden", "taunted": "Taunted", "guard": "Guarding"}
+         "shield": "Shield", "hidden": "Hidden", "taunted": "Taunted", "guard": "Guarding", "tempest": "TEMPEST", "bastion": "BASTION",
+         "mark": "Marked"}
 
 
 class Unit:
@@ -35,6 +36,8 @@ class Unit:
             value *= 2
         if "atk_down" in self.fx:
             value *= 0.7
+        if "tempest" in self.fx:
+            value *= 1.25
         return value
 
     def get_def(self):
@@ -46,7 +49,8 @@ class Unit:
         return value
 
     def get_speed(self):
-        return self.speed * (1.4 if "haste" in self.fx else 1)
+        value = self.speed * (1.4 if "haste" in self.fx else 1)
+        return value * (2 if "tempest" in self.fx else 1)
 
     def_boost = 2.0
 
@@ -54,6 +58,10 @@ class Unit:
         """Apply damage, using up any shield first."""
         if "guard" in self.fx:
             amount = int(amount * 0.6)
+        if "bastion" in self.fx:
+            amount = int(amount * 0.5)
+        if "mark" in self.fx:
+            amount = int(amount * 1.4)
         blocked = min(self.shield, amount)
         self.shield -= blocked
         if self.shield <= 0:

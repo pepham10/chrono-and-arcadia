@@ -101,6 +101,7 @@ def play():
         for champion in champions:
             champion.clear()
             champion.cooldowns.clear()
+            champion.gain(8)
         earned = random.randint(35, 55) + 3 * wave
         if boss:
             earned *= 2

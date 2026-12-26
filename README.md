@@ -41,6 +41,18 @@ Type a number and press Enter. Ctrl+C quits (there is no saving).
 - Too easy or too hard? Change `DIFFICULTY` at the top of `enemies.py`.
 - Run it from the project folder, in a terminal at least 80 columns wide.
 
+## Ultimates
+
+Each champion charges an ultimate by taking turns, dealing and taking damage, and clearing waves. The charge carries over between waves, so you can save it for a boss.
+
+| Class | Ultimate |
+|---|---|
+| Piercer | Dead Man's Mark: a huge shot, then the target takes +40% damage |
+| Blade | Crimson Tempest: double speed, more damage and heavy bleeding |
+| Dark Knight | Last Bastion: a wall that draws attacks and counters them |
+| Warlock | Void Collapse: blasts, delays and weakens every enemy |
+| Divine | Miracle: revives, heals, cleanses and shields the duo |
+
 ## Boss charges
 
 Bosses spend a turn charging their big move before unleashing it. Use that window: push them back on the meter, stun them to break the charge, shield up, or Guard.
