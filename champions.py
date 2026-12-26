@@ -25,7 +25,7 @@ class Champion(Unit):
         self.cooldowns = {}
 
     ult = 0.0          # ultimate charge, 0 to 100. Carries over between waves.
-    charge_rate = 0.37 # how fast this class charges
+    charge_rate = 0.41 # how fast this class charges
     attacked = False   # did this turn's action damage anything?
 
     def gain(self, amount):
@@ -45,7 +45,7 @@ class Champion(Unit):
 
     def use_ultimate(self, foes, allies):
         if self.ult < 100:
-            ui.say(f"  Ultimate is only {int(self.ult)}% charged.")
+            ui.warn(f"Ultimate is not ready: {int(self.ult)}% charged.")
             return False
         ui.say(ui.yellow(ui.bold(f"  *** {self.name}: {self.ultimate_name}! ***")))
         if not self.ultimate(foes, allies):
@@ -56,6 +56,7 @@ class Champion(Unit):
     def passive(self, target):
         """Runs after a damaging action on a target that survived."""
 
+    scales_text = ""     # extra scaling note for the class card
     lifesteal = 0.0      # chance that a hit heals this champion
     shield_chance = 0.0  # chance that a hit gives a short shield
 
@@ -69,9 +70,7 @@ class Champion(Unit):
         if random.random() < self.shield_chance:
             amount = int(self.max_hp * 0.10)
             if amount > self.shield:
-                self.shield = amount
-                self.fx["shield"] = 2
-                ui.say(f"  {self.name} gains a {amount} ward.")
+                self.add_shield(amount, 2)
 
     def strike(self, target, power=1.0, extra_crit=0.0):
         self.hit(target, power, extra_crit)
@@ -87,17 +86,25 @@ class Champion(Unit):
 
     def use_special(self, foes, allies):
         labels = []
-        for name, desc, _, cost, method in self.specials:
+        for name, desc, cooldown, cost, method in self.specials:
             wait = self.cooldowns.get(method, 0)
-            extra = f", {cost} mana" if cost else ""
-            state = ui.red(f" (ready in {wait})") if wait else ""
-            labels.append(f"{name}: {desc}{extra}{state}")
-        index = ui.menu("Special moves", labels, back=True)
+            price = f" ({cost} mana)" if cost else ""
+            state = ""
+            if wait:
+                state = ui.red(f"  NOT READY: {wait} more turn(s)")
+            elif cost > self.mana:
+                state = ui.red(f"  NOT ENOUGH MANA ({self.mana}/{cost})")
+            labels.append(f"{ui.bold(name)}{price}{state}\n{ui.highlight(ui.wrap(desc))}")
+        index = ui.menu("Specials", labels, back=True)
         if index is None:
             return False
         _, _, cooldown, cost, method = self.specials[index]
-        if self.cooldowns.get(method, 0) or cost > self.mana:
-            ui.say("  Not ready (cooldown or mana).")
+        name = self.specials[index][0]
+        if self.cooldowns.get(method, 0):
+            ui.warn(f"{name} is on cooldown: ready in {self.cooldowns[method]} turn(s).")
+            return False
+        if cost > self.mana:
+            ui.warn(f"Not enough mana: {name} needs {cost}, you have {self.mana}.")
             return False
         if not getattr(self, method)(foes, allies):
             return False
@@ -108,14 +115,16 @@ class Champion(Unit):
 
 class Piercer(Champion):
     title = "Piercer"
-    blurb = "Deadly gunslinger. 20% crit for double damage, plus lifesteal."
+    scales_text = "Lifesteal from damage dealt."
+    role = "Damage. Crits and delays."
+    passive_text = "20% chance to crit (double damage). Each hit has a 25% chance to lifesteal (heal 40% of the damage)."
     base = (900, 214, 85, 125)
     lifesteal = 0.25
-    specials = [("Twin Guns", "Two shots, +25% crit, each delays", 3, 0, "twin"),
-                ("Deadeye", "Take aim, then fire a devastating shot next turn", 4, 0, "aim")]
+    specials = [("Twin Guns", "Two shots (95% each) at any targets, +25% crit. Each delays its target 10%.", 3, 0, "twin"),
+                ("Deadeye", "Spend this turn aiming; next turn fire a 220% shot, +35% crit. A stun breaks the aim.", 4, 0, "aim")]
 
     ultimate_name = "Dead Man's Mark"
-    ultimate_desc = "Huge shot; target takes +40% damage from everyone"
+    ultimate_desc = "A 260% shot (+30% crit) that delays 30% and marks the target: it takes +40% damage from all sources for 4 of its turns."
 
     def ultimate(self, foes, allies):
         target = pick("Mark who?", foes)
@@ -166,17 +175,19 @@ class Piercer(Champion):
 
 class Blade(Champion):
     title = "Blade"
-    blurb = "Swift swordmaster. 25% bleed on attack, plus lifesteal."
-    base = (1160, 212, 105, 150)
+    scales_text = "Bleed deals 18-28% of your ATK per turn. Lifesteal from damage dealt."
+    role = "Damage. Speed and bleed."
+    passive_text = "Attacks have a 25% chance to bleed. Each hit has a 25% chance to lifesteal (heal 40% of the damage)."
+    base = (1180, 226, 105, 150)
     lifesteal = 0.25
-    specials = [("Crescent Slash", "Strike all enemies, 55% bleed", 3, 0, "slash"),
-                ("Shadow Veil", "Vanish for 1-2 turns and ambush from the shadows", 4, 0, "veil")]
+    specials = [("Crescent Slash", "Hit all enemies (80% each), 55% chance to bleed each.", 3, 0, "slash"),
+                ("Shadow Veil", "Hide for 1-2 turns: single attacks can't pick you; area moves do half and reveal you. Your next attack or Slash ambushes (+60%) and ends it.", 4, 0, "veil")]
 
     def __init__(self, who):
         super().__init__(self.base, who)
 
     ultimate_name = "Crimson Tempest"
-    ultimate_desc = "4 turns: double speed, +25% damage, 60% bleed on hits"
+    ultimate_desc = "For your next 4 turns: double speed, +25% damage, 60% extra bleed chance per hit. Your meter jumps 50%."
 
     def ultimate(self, foes, allies):
         self.fx["tempest"] = 4
@@ -196,12 +207,19 @@ class Blade(Champion):
         target = pick("Attack who?", foes)
         if target is None:
             return False
-        self.strike(target, 1.6 if "hidden" in self.fx else 1.0)
+        self.strike(target, self.ambush())
         return True
 
+    def ambush(self):
+        if self.fx.pop("hidden", None):
+            ui.say(f"  {self.name} strikes from the veil: ambush!")
+            return 1.6
+        return 1.0
+
     def slash(self, foes, allies):
+        bonus = self.ambush()
         for foe in list(foes):
-            self.hit(foe, 0.8)
+            self.hit(foe, 0.8 * bonus)
             if foe.alive and random.random() < 0.55:
                 foe.add_bleed(self.get_atk())
         return True
@@ -214,24 +232,25 @@ class Blade(Champion):
 
 class DarkKnight(Champion):
     title = "Dark Knight"
-    blurb = "Armored vanguard. 12% stun on attack, plus protective wards."
+    scales_text = "Counters from ATK. Shields from your max HP."
+    role = "Tank. Control and protection."
+    passive_text = "Attacks have a 12% chance to stun. Each hit has a 35% chance to shield you (10% of max HP, 2 turns)."
     base = (1220, 147, 200, 95)
     shield_chance = 0.35
     def_boost = 1.5
-    specials = [("Skull Crush", "Delays and stuns (50% vs. bosses)", 3, 0, "crush"),
-                ("Challenge", "Taunt enemies and gain +50% DEF", 4, 0, "challenge")]
+    specials = [("Skull Crush", "160% damage, delays 20%, and stuns (always; 50% on bosses). A stun breaks boss charges.", 3, 0, "crush"),
+                ("Challenge", "Each enemy has an 80% chance (bosses 60%) to target you for 2 turns; area moves still hit both. You get +50% DEF for 3 turns.", 4, 0, "challenge")]
 
     def __init__(self, who):
         super().__init__(self.base, who)
 
     ultimate_name = "Last Bastion"
-    ultimate_desc = "3 turns: half damage taken, draw attacks, counter; shields ally"
+    ultimate_desc = "For 3 turns: take half damage, draw single attacks and counter every hit (unless stunned). Both get a shield (25% of your max HP)."
 
     def ultimate(self, foes, allies):
         self.fx["bastion"] = 3
         for ally in (a for a in allies if a.alive):
-            ally.shield = int(self.max_hp * 0.25)
-            ally.fx["shield"] = 3
+            ally.add_shield(int(self.max_hp * 0.25), 3)
         ui.say("  An iron wall rises around the duo.")
         return True
 
@@ -267,18 +286,20 @@ class DarkKnight(Champion):
 
 class Warlock(Champion):
     title = "Warlock"
-    blurb = "Dark spellcaster (mana). 20% debuff, plus protective wards."
+    scales_text = "Shields from your max HP."
+    role = "Magic. Area damage and weakening."
+    passive_text = "Attacks have a 20% chance to debuff (ATK -30% or DEF -40%). Each hit has a 35% chance to shield you. Regains 12-22 mana a turn."
     base = (1180, 320, 105, 110)
     shield_chance = 0.25
     max_mana = 200
-    specials = [("Lightning", "Bolt: 70% debuff, delays target", 1, 45, "lightning"),
-                ("Radiance", "Sear all enemies with light", 2, 80, "radiance")]
+    specials = [("Lightning", "160% damage, 70% chance to debuff, delays 25%.", 1, 45, "lightning"),
+                ("Radiance", "85% damage to all enemies; your passive can debuff each.", 2, 80, "radiance")]
 
     def __init__(self, who):
         super().__init__(self.base, who)
 
     ultimate_name = "Void Collapse"
-    ultimate_desc = "Blast all, push them back, lower ATK and DEF, break charges"
+    ultimate_desc = "170% damage to all, ATK and DEF down for 3 turns, delays 40% and cancels boss charges."
 
     def ultimate(self, foes, allies):
         for foe in list(foes):
@@ -313,31 +334,33 @@ class Warlock(Champion):
 
 class Divine(Champion):
     title = "Divine"
-    blurb = "Holy healer (mana). 25% chance each turn to mend an ally."
+    scales_text = "Heals and shields from your max HP (Miracle's heal and revive use the target's max HP)."
+    role = "Support. Healing and shields."
+    passive_text = "25% chance each turn to mend the most hurt champion. Regains 12-22 mana a turn."
     base = (1400, 120, 75, 115)
     heal_power = 0.72  # scales every heal and shield
     max_mana = 220
-    specials = [("Bless", "Heal; an ally also acts sooner", 1, 40, "bless"),
-                ("Aegis", "Shield the duo for 2-5 turns", 2, 70, "aegis")]
+    specials = [("Bless", "Heal one champion (about 10-14% of your max HP). On your partner, also moves them 15% up the meter.", 1, 40, "bless"),
+                ("Aegis", "Shield both champions (about 6-8% of your max HP) for 2-5 turns.", 2, 70, "aegis")]
 
     def __init__(self, who):
         super().__init__(self.base, who)
 
     ultimate_name = "Miracle"
-    ultimate_desc = "Revive, heal, cleanse and shield the duo"
+    ultimate_desc = "Revive a fallen partner at 40% HP, heal the living 45-60%, cleanse bleed, stun and debuffs, and shield both for 3 turns."
 
     def ultimate(self, foes, allies):
         for ally in allies:
             if not ally.alive:
                 ally.hp = int(ally.max_hp * 0.4)
+                ally.gauge = 0
                 ui.say(f"  {ally.name} rises again!")
             else:
                 ally.heal(int(ally.max_hp * random.uniform(0.45, 0.60)))
             ally.bleeds.clear()
             for bad in ("stun", "atk_down", "def_down"):
                 ally.fx.pop(bad, None)
-            ally.shield = int(self.max_hp * 0.15)
-            ally.fx["shield"] = 3
+            ally.add_shield(int(self.max_hp * 0.15), 3)
         return True
 
     def bless(self, foes, allies):
@@ -345,16 +368,14 @@ class Divine(Champion):
         if target is None:
             return False
         target.heal(int(self.max_hp * random.uniform(0.145, 0.195) * self.heal_power))
-        if target is not self:
+        if target is not self and foes:  # no meter at camp
             target.shift(0.15)
         return True
 
     def aegis(self, foes, allies):
         turns = random.randint(2, 5)
         for ally in (a for a in allies if a.alive):
-            ally.shield = int(self.max_hp * random.uniform(0.08, 0.11) * self.heal_power)
-            ally.fx["shield"] = turns
-            ui.say(f"  {ally.name} gains a {ally.shield} shield.")
+            ally.add_shield(int(self.max_hp * random.uniform(0.08, 0.11) * self.heal_power), turns)
         return True
 
     def mend(self, allies):

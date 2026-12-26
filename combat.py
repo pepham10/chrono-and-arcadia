@@ -6,6 +6,16 @@ import ui
 from items import roll_drops, use_item
 
 
+def confirm_ultimate(champion):
+    """Show what the ultimate does, then ask before using it."""
+    ui.say(f"\n  {ui.bold(champion.ultimate_name)}")
+    ui.say(ui.wrap(champion.ultimate_desc, 4))
+    if champion.ult < 100:
+        ui.warn(f"Ultimate is not ready: {int(champion.ult)}% charged.")
+        return False
+    return ui.menu("Use it?", ["Yes", "Cancel"]) == 0
+
+
 def champion_turn(champion, champions, foes, bag):
     if getattr(champion, "aiming", False):
         champion.fire(foes)
@@ -13,9 +23,12 @@ def champion_turn(champion, champions, foes, bag):
     while True:
         ready = ui.yellow("READY!") if champion.ult >= 100 else f"{int(champion.ult)}%"
         choice = ui.menu(f"{ui.bold(champion.name)}'s turn", [
-            "Attack", "Special move", "Guard (40% less damage until your next turn)", "Items",
-            f"ULTIMATE {champion.ultimate_name} [{ready}]: {champion.ultimate_desc}"])
-        if choice == 4 and champion.use_ultimate(foes, champions):
+            "Attack",
+            "Specials",
+            "Guard: take 40% less damage until your next turn",
+            "Items",
+            f"Ultimate: {champion.ultimate_name} [{ready}]"])
+        if choice == 4 and confirm_ultimate(champion) and champion.use_ultimate(foes, champions):
             return
         if choice == 0 and champion.attack(foes, champions):
             return
@@ -58,6 +71,7 @@ def battle(champions, foes, bag, title="BATTLE"):
         if actor.alive:
             if "stun" in actor.fx:
                 ui.say(f"  {actor.name} is stunned and loses the turn.")
+                actor.fx["steady"] = 1  # can't be stunned again right away
                 if getattr(actor, "aiming", False):
                     actor.aiming = False
                     ui.say("  The aim is broken.")

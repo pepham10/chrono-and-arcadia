@@ -10,7 +10,7 @@ ITEMS = {
     "Small Potion": ("heal 25-40% of max HP", 40, 2, 0.04, 3),
     "Large Potion": ("heal 55-80% of max HP", 90, 1, 0.012, 2),
     "Mana Potion": ("restore 60-140 mana", 45, 2, 0.035, 3),
-    "Phoenix Down": ("revive at full HP", 280, 1, 0.003, 1),
+    "Phoenix Down": ("revive a fallen champion at full HP", 280, 1, 0.003, 1),
     "Power Tonic": ("ATK x2 for 3 turns, or cure ATK down", 70, 1, 0.015, 2),
     "Iron Tonic": ("DEF x2 for 3 turns, or cure DEF down", 60, 1, 0.015, 2),
     "Remedy": ("cure bleed and stun", 35, 2, 0.025, 2),
@@ -28,7 +28,7 @@ def use_item(bag, champions, foes):
     """Returns True if an item was actually used."""
     owned = [name for name in ITEMS if bag.get(name)]
     if not owned:
-        ui.say("  Your bag is empty.")
+        ui.warn("Your bag is empty.")
         return False
     index = ui.menu("Items", [f"{n} x{bag[n]}: {ITEMS[n][0]}" for n in owned], back=True)
     if index is None:
@@ -37,7 +37,7 @@ def use_item(bag, champions, foes):
 
     if name == "Firebomb":
         if not foes:
-            ui.say("  Nothing to throw it at.")
+            ui.warn("Nothing to throw it at.")
             return False
         for foe in list(foes):
             foe.take(int(random.randint(180, 260) + foe.max_hp * 0.08))
@@ -49,7 +49,7 @@ def use_item(bag, champions, foes):
         else:
             choices = [h for h in champions if h.alive]
         if not choices:
-            ui.say("  Nobody can use that right now.")
+            ui.warn("Nobody can use that right now.")
             return False
         champion = pick("Use on who?", choices)
         if champion is None:
@@ -64,6 +64,7 @@ def use_item(bag, champions, foes):
             ui.say(f"  {champion.name} restores {gained} mana.")
         elif name == "Phoenix Down":
             champion.hp = champion.max_hp
+            champion.gauge = 0
             ui.say(ui.yellow(f"  {champion.name} rises again!"))
         elif name in ("Power Tonic", "Iron Tonic"):
             up, down = ("atk_up", "atk_down") if name == "Power Tonic" else ("def_up", "def_down")
@@ -111,11 +112,11 @@ def shop(stock, gold, bag):
         name = names[index]
         price, left = stock[name]
         if not left:
-            ui.say("  Sold out.")
+            ui.warn("Sold out.")
         elif bag.get(name, 0) >= ITEMS[name][4]:
-            ui.say(f"  You can only carry {ITEMS[name][4]}.")
+            ui.warn(f"You can only carry {ITEMS[name][4]} of those.")
         elif price > gold:
-            ui.say("  Not enough gold.")
+            ui.warn("Not enough gold.")
         elif ui.menu(f"Buy {name} for {price}g?", ["Yes", "No"]) == 0:
             gold -= price
             stock[name][1] -= 1

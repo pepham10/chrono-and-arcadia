@@ -1,6 +1,8 @@
 """All printing and input lives here."""
 import os
+import re
 import sys
+import textwrap
 
 os.system("")  # turns on ANSI colors in Windows terminals
 COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
@@ -20,8 +22,41 @@ def bold(t): return paint(t, "1")
 LOG = []  # recent messages, shown again after the screen is redrawn
 
 
+# keyword -> color, so status effects stand out in fast-moving text
+KEYWORDS = [(r"bleed\w*", "31;1"), (r"stun\w*", "35;1"),
+            (r"delay\w*|pushed back|surges forward", "33;1"), (r"mana|MP", "34;1"),
+            (r"shield\w*|ward|guard\w*|braces|veil\w*", "36;1"),
+            (r"ATK down|DEF down|debuff\w*|taunt\w*|mark\w*", "35;1"),
+            (r"recovers|heal\w*|lifesteal|rises again|cleanse\w*", "32;1"),
+            (r"revive\w*|charg\w*|ready|cooldown|crit\w*|counter\w*", "33;1")]
+PATTERN = re.compile("|".join(rf"\b({word})\b" for word, _ in KEYWORDS), re.IGNORECASE)
+
+
+def highlight(text):
+    """Color the keywords in any part of the text that isn't already colored."""
+    if not COLOR:
+        return text
+    parts = re.split(r"(\033\[[0-9;]*m)", str(text))
+    colored = False
+    for i, part in enumerate(parts):
+        if i % 2:
+            colored = part != "\033[0m"
+        elif not colored:
+            parts[i] = PATTERN.sub(lambda m: paint(m[0], KEYWORDS[m.lastindex - 1][1]), part)
+    return "".join(parts)
+
+
+def warn(text):
+    """For anything that stops an action from happening."""
+    say(paint(f"  !!! {text} !!!", "31;1"))
+
+
+def wrap(text, indent=7):
+    return textwrap.fill(text, 76, initial_indent=" " * indent, subsequent_indent=" " * indent)
+
+
 def say(text=""):
-    print(text)
+    print(highlight(text))
     LOG.append(str(text))
 
 
@@ -54,7 +89,7 @@ def menu(title, options, back=False):
     """Show numbered options. Returns the chosen index, or None for 'back'."""
     print(f"\n{title}")
     for i, option in enumerate(options, 1):
-        print(f"  {i}. {option}")
+        print(highlight(f"  {i}. {option}"))
     if back:
         print("  0. Back")
     while True:
@@ -63,4 +98,4 @@ def menu(title, options, back=False):
             return None
         if choice.isdecimal() and 1 <= int(choice) <= len(options):
             return int(choice) - 1
-        print("  Type one of the numbers above.")
+        warn("Type one of the numbers above.")

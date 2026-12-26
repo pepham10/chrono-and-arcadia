@@ -12,12 +12,39 @@ FINAL_WAVE = 20
 GAINS = {"hp": 120, "atk": 25, "def": 22, "spd": 10}  # per stat point
 
 
+HOW_TO_PLAY = [
+    "Turn meter: faster units fill it sooner and act more often.",
+    "Ultimates charge as you fight and carry over between waves.",
+    "Bosses spend a turn CHARGING big moves. Delay, stun, shield or Guard.",
+    "HP and mana carry over. A boss win restores half HP and all mana.",
+    "Bleed stacks and ignores defense. Shields and Guard reduce it.",
+    "After a lost turn, a unit can't be stunned again right away.",
+]
+
+
+def show_guide():
+    ui.divider("HOW TO PLAY")
+    for line in HOW_TO_PLAY:
+        ui.say("  - " + line)
+    ui.pause()
+    ui.divider("THE CLASSES")
+    for c in CLASSES:
+        resource = f"  |  {c.max_mana} mana" if c.max_mana else ""
+        ui.say(f"\n  {ui.bold(c.title.upper())}  {c.role}")
+        ui.say(f"    HP {c.base[0]}  ATK {c.base[1]}  DEF {c.base[2]}  SPD {c.base[3]}{resource}")
+        ui.say(ui.wrap("Passive: " + c.passive_text, 4))
+        if c.scales_text:
+            ui.say(ui.wrap("Scaling: " + c.scales_text, 4))
+        ui.say(ui.wrap(f"Specials: {c.specials[0][0]}, {c.specials[1][0]}  |  "
+                       f"Ultimate: {c.ultimate_name}", 4))
+
+
 def choose_champions():
+    show_guide()
     champions = []
     for who in ("Chrono", "Arcadia"):
         options = [c for c in CLASSES if c not in [type(h) for h in champions]]
-        labels = [f"{ui.bold(c.title)}: {c.blurb}\n       HP {c.base[0]}  ATK {c.base[1]}  "
-                  f"DEF {c.base[2]}  SPD {c.base[3]}" for c in options]
+        labels = [f"{ui.bold(c.title)}  {c.role}" for c in options]
         ui.divider()
         champions.append(options[ui.menu(f"Choose {ui.cyan(who)}'s class", labels)](who))
     return champions
@@ -55,7 +82,7 @@ def camp(champions, bag, gold):
         for h in champions:
             ui.say("  " + ui.status_line(h))
         ui.say(f"\n  Gold: {ui.yellow(gold)}")
-        options = ["March to the next wave", "Visit the shop", "Use an item"]
+        options = ["Go to the next wave", "Visit the shop", "Use an item"]
         healer = next((h for h in champions if h.alive and hasattr(h, "bless")), None)
         if healer:
             options.append(f"{healer.name}: cast Bless (40 mana)")
@@ -67,7 +94,7 @@ def camp(champions, bag, gold):
         elif choice == 2:
             use_item(bag, champions, [])
         elif healer.mana < 40:
-            ui.say("  Not enough mana.")
+            ui.warn(f"Not enough mana: Bless needs 40, you have {healer.mana}.")
         elif healer.bless([], champions):
             healer.mana -= 40
 

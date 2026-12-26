@@ -53,6 +53,14 @@ Each champion charges an ultimate by taking turns, dealing and taking damage, an
 | Warlock | Void Collapse: blasts, delays and weakens every enemy |
 | Divine | Miracle: revives, heals, cleanses and shields the duo |
 
+## Battle rules
+
+- Key words such as bleed, stun, delay and mana are color highlighted.
+- Area moves can hit a veiled Blade for half damage and break the veil.
+- After losing a turn to a stun, a unit resists the next one for a turn.
+- A revived champion starts with an empty turn meter.
+- A weaker shield never replaces a stronger one.
+
 ## Boss charges
 
 Bosses spend a turn charging their big move before unleashing it. Use that window: push them back on the meter, stun them to break the charge, shield up, or Guard.

@@ -23,8 +23,8 @@ class Unit:
     def shift(self, amount):
         """Move the turn meter: 0.25 is a quarter forward, -0.25 a quarter back."""
         self.gauge = max(0, min(999, self.gauge + amount * 1000))
-        way = "surges forward" if amount > 0 else "is pushed back"
-        ui.say(f"  {self.name} {way} on the turn meter.")
+        way = "surges forward" if amount > 0 else "is delayed: pushed back"
+        ui.say(f"  {self.name} {way} {abs(int(amount * 100))}% on the turn meter.")
 
     @property
     def alive(self):
@@ -93,12 +93,22 @@ class Unit:
 
     def add_debuff(self):
         kind = random.choice(["atk_down", "def_down"])
-        self.fx[kind] = random.randint(2, 3)
-        ui.say(f"  {self.name} suffers {NAMES[kind]}.")
+        turns = self.fx[kind] = random.randint(2, 3)
+        cut = "30% less damage dealt" if kind == "atk_down" else "defense cut 40%"
+        ui.say(f"  {self.name} suffers {NAMES[kind]} ({cut}, {turns} turns).")
 
     def add_stun(self):
+        if "steady" in self.fx:
+            ui.say(f"  {self.name} just recovered and resists the stun.")
+            return
         self.fx["stun"] = 1
-        ui.say(f"  {self.name} is stunned!")
+        ui.say(f"  {self.name} is stunned and will lose a turn!")
+
+    def add_shield(self, amount, turns):
+        """A weaker shield never replaces a stronger one."""
+        self.shield = max(self.shield, amount)
+        self.fx["shield"] = max(self.fx.get("shield", 0), turns)
+        ui.say(f"  {self.name} gains a {amount} shield for {turns} turns.")
 
     def tick_bleeds(self):
         if not self.bleeds:
@@ -121,11 +131,12 @@ class Unit:
                         self.shield = 0
 
     def status(self):
-        tags = [NAMES[n] for n in self.fx if n != "shield"]
+        tags = [f"{NAMES[n]} {t}t" for n, t in self.fx.items() if n in NAMES and n != "shield"]
         if self.shield:
-            tags.append(f"Shield {self.shield}")
+            tags.append(f"Shield {self.shield} {self.fx.get('shield', 1)}t")
         if self.bleeds:
-            tags.append(f"Bleed x{len(self.bleeds)}")
+            total = sum(x[0] for x in self.bleeds)
+            tags.append(f"Bleed x{len(self.bleeds)} ({total}/turn)")
         return f" [{', '.join(tags)}]" if tags else ""
 
 

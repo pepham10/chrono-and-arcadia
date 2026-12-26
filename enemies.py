@@ -5,7 +5,7 @@ import ui
 from units import Unit, hit
 
 DIFFICULTY = 1.0                    # multiplies everything below
-AREA_POWER = [1.91, 1.80, 1.60, 1.54]   # enemy strength in each area
+AREA_POWER = [1.91, 1.81, 1.63, 1.57]   # enemy strength in each area
 
 # (area name, effect on hit, chance, weak enemies, medium, elite, boss)
 SECTIONS = [
@@ -76,10 +76,11 @@ class Enemy(Unit):
 
     def act(self, champions):
         targets = [h for h in champions if h.alive and "hidden" not in h.fx]
-        if not targets:
+        area_charge = self.charging and BOSS_MOVES[self.name][2]
+        if not targets and not area_charge:
             ui.say(f"  {self.name} can't find anyone to hit.")
             return
-        target = random.choice(targets)
+        target = random.choice(targets) if targets else None
         if "taunted" in self.fx and self.taunter in targets:
             target = self.taunter
         target = next((h for h in targets if "bastion" in h.fx), target)
@@ -95,7 +96,7 @@ class Enemy(Unit):
                 self.heal(int(self.max_hp * 0.15))
                 return
             if self.charging:
-                self.unleash(targets, target)
+                self.unleash([h for h in champions if h.alive] if BOSS_MOVES[self.name][2] else targets, target)
                 return
             self.cooldown -= 1
             if self.cooldown <= 0 and random.random() < 0.65:
@@ -115,7 +116,11 @@ class Enemy(Unit):
         for champion in targets if everyone else [target]:
             # area moves only apply their effect half the time
             applied = effect if not everyone or random.random() < 0.5 else None
-            self.strike(champion, power * 1.2, applied)
+            scale = 1.2
+            if champion.fx.pop("hidden", None):
+                scale = 0.6
+                ui.say(f"  The blast catches {champion.name} and breaks the veil!")
+            self.strike(champion, power * scale, applied)
             if name == "Shackling Blow" and champion.alive:
                 champion.shift(-0.30)
 

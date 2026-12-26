@@ -63,7 +63,7 @@ def show(title, champions, foes, before, actor, history):
     if history:
         print("  Last turn:")
         for line in history[-10:]:
-            print("  " + line.strip("\n"))
+            print(ui.highlight("  " + line.strip("\n")))
     ui.divider("TURN METER")
 
     units = foes + champions
@@ -72,7 +72,7 @@ def show(title, champions, foes, before, actor, history):
         now = {u: before.get(u, 0) + (u.gauge - before.get(u, 0)) * frame / frames
                for u in units}
         lines = meters(units, now, actor if frame == frames else None)
-        print("\n".join(lines), flush=True)
+        print(ui.highlight("\n".join(lines)), flush=True)
         if frame < frames:
             time.sleep(0.045)
             print(f"\033[{len(lines)}F", end="")  # jump back up and redraw
