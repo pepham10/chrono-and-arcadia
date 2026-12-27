@@ -32,7 +32,7 @@ Type a number and press Enter. Ctrl+C quits (there is no saving).
 | 16-20 | Holy Empire | Crits | Seraph Emperor |
 
 - HP and mana carry over between waves. Heal at camp.
-- A fallen champion stays down until you use a Phoenix Down or beat a boss.
+- A fallen champion gets back up with 25% HP when the wave is won. Mid-fight, use a Phoenix Down.
 - Beating a boss restores 50% HP to both (even if fallen) and all mana.
 - Each boss enters a second phase at half health, and each has its own quirk to work around.
 - You can only carry a few of each item.
@@ -56,7 +56,8 @@ Each champion charges an ultimate by taking turns, dealing and taking damage, an
 ## Battle rules
 
 - Key words such as bleed, stun, delay and mana are color highlighted.
-- Area moves can hit a veiled Blade for half damage and break the veil.
+- Charged area moves hit a veiled Blade for half damage and break the veil.
+- A veiled Blade who is the last one standing can still be hit, for half damage.
 - After losing a turn to a stun, a unit resists the next one for a turn.
 - A revived champion starts with an empty turn meter.
 - A weaker shield never replaces a stronger one.

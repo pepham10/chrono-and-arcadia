@@ -9,6 +9,7 @@ from champions import CLASSES
 from items import make_shop, shop, use_item
 
 FINAL_WAVE = 20
+REVIVE_SHARE = 0.25  # HP a fallen champion gets back after a won wave
 GAINS = {"hp": 120, "atk": 25, "def": 22, "spd": 10}  # per stat point
 
 
@@ -140,6 +141,10 @@ def play():
                 champion.hp = min(champion.max_hp, champion.hp + int(champion.max_hp * 0.5))
                 champion.mana = champion.max_mana
             ui.say(ui.green("  Chrono and Arcadia rest: +50% HP and full mana."))
+        for champion in champions:
+            if not champion.alive:
+                champion.hp = int(champion.max_hp * REVIVE_SHARE)
+                ui.say(ui.green(f"  {champion.name} recovers with {champion.hp} HP."))
         level_up(champions, 2 if boss else 1)
         gold = camp(champions, bag, gold)
 

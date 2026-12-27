@@ -7,7 +7,7 @@ from units import Unit, hit
 
 def pick(title, units):
     """Choose a unit from a list. Returns None if the player backs out."""
-    if len(units) == 1:
+    if len(units) == 1 and not units[0].is_champion:  # allies: allow backing out
         return units[0]
     labels = [f"{u.name}  {u.hp}/{u.max_hp} HP{u.status()}" for u in units]
     index = ui.menu(title, labels, back=True)
@@ -187,7 +187,7 @@ class Blade(Champion):
     base = (1260, 232, 110, 150)
     lifesteal = 0.30
     specials = [("Crescent Slash", "Hit all enemies (80% each), 55% chance to bleed each.", 3, 0, "slash"),
-                ("Shadow Veil", "Hide for 1-2 turns: single attacks can't pick you; area moves do half and reveal you. Your next attack or Slash ambushes (+60%) and ends it.", 4, 0, "veil")]
+                ("Shadow Veil", "Hide for 1-2 turns: single attacks can't pick you (half damage if you're alone); charged area moves do half and reveal you. Your next attack or Slash ambushes (+60%) and ends it.", 4, 0, "veil")]
 
     def __init__(self, who):
         super().__init__(self.base, who)

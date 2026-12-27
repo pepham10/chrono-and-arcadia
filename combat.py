@@ -93,4 +93,4 @@ def battle(champions, foes, bag, title="BATTLE"):
         if not actor.is_champion:
             ui.pause()
 
-    return not remaining
+    return not remaining and any(h.alive for h in champions)

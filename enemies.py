@@ -122,6 +122,9 @@ class Enemy(Unit):
         ui.pause()
 
     def strike(self, target, power=1.0, effect=None):
+        if "hidden" in target.fx:  # only reachable when no partner is standing
+            power *= 0.5
+            ui.say(f"  The veil softens the blow on {target.name}.")
         dealt = hit(self, target, power)
         if self.boss and self.key == "Dread Commander" and dealt and self.alive:
             ui.say(f"  {self.name} drains life from the wound.")
@@ -142,11 +145,14 @@ class Enemy(Unit):
 
     def act(self, champions):
         targets = [h for h in champions if h.alive and "hidden" not in h.fx]
-        area_charge = self.charging and BOSS_MOVES[self.key][2]
-        if not targets and not area_charge:
-            ui.say(f"  {self.name} can't find anyone to hit.")
+        living = [h for h in champions if h.alive]
+        if not living:
             return
-        target = random.choice(targets) if targets else None
+        # the veil only redirects attacks while a partner can take them instead
+        targets = targets or living
+        target = random.choice(targets)
+        if self.taunter and not self.taunter.alive:
+            self.fx.pop("taunted", None)
         if "taunted" in self.fx and self.taunter in targets:
             target = self.taunter
         target = next((h for h in targets if "bastion" in h.fx), target)
