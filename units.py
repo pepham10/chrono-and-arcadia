@@ -26,6 +26,14 @@ class Unit:
         way = "surges forward" if amount > 0 else "is delayed: pushed back"
         ui.say(f"  {self.name} {way} {abs(int(amount * 100))}% on the turn meter.")
 
+    evasion = 0.35  # chance to dodge a hit, only during Crimson Tempest
+
+    def dodges(self):
+        if "tempest" in self.fx and random.random() < self.evasion:
+            ui.say(ui.paint(f"  {self.name} EVADES the blow!", "1;36"))
+            return True
+        return False
+
     def react(self, attacker):
         """Runs after a champion's hit. Only some bosses do anything."""
 
@@ -53,7 +61,7 @@ class Unit:
 
     def get_speed(self):
         value = self.speed * (1.4 if "haste" in self.fx else 1)
-        return value * (2 if "tempest" in self.fx else 1)
+        return value * (1.6 if "tempest" in self.fx else 1)
 
     def_boost = 2.0
 

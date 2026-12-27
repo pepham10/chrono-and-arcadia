@@ -193,7 +193,7 @@ class Blade(Champion):
         super().__init__(self.base, who)
 
     ultimate_name = "Crimson Tempest"
-    ultimate_desc = "For your next 4 turns: double speed, +25% damage, 60% extra bleed chance per hit. Your meter jumps 50%."
+    ultimate_desc = "For your next 4 turns: +60% speed, 35% evasion, +25% damage, 60% extra bleed chance per hit. Your turn meter jumps 50%."
 
     def ultimate(self, foes, allies):
         self.fx["tempest"] = 4

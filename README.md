@@ -48,7 +48,7 @@ Each champion charges an ultimate by taking turns, dealing and taking damage, an
 | Class | Ultimate |
 |---|---|
 | Piercer | Dead Man's Mark: a huge shot, then the target takes +40% damage |
-| Blade | Crimson Tempest: double speed, more damage and heavy bleeding |
+| Blade | Crimson Tempest: faster, evasive, more damage and heavy bleeding |
 | Dark Knight | Last Bastion: a wall that draws attacks and counters them |
 | Warlock | Void Collapse: blasts, delays and weakens every enemy |
 | Divine | Miracle: revives, heals, cleanses and shields the duo |

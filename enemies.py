@@ -122,6 +122,8 @@ class Enemy(Unit):
         ui.pause()
 
     def strike(self, target, power=1.0, effect=None):
+        if target.dodges():  # no damage and no on-hit effect
+            return
         if "hidden" in target.fx:  # only reachable when no partner is standing
             power *= 0.5
             ui.say(f"  The veil softens the blow on {target.name}.")
