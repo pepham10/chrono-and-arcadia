@@ -66,6 +66,7 @@ def battle(champions, foes, bag, title="BATTLE"):
                 actor.mana = min(actor.max_mana, actor.mana + random.randint(12, 22))
         if actor.is_champion:
             actor.attacked = False
+            actor.was_countered = False
         actor.tick_bleeds()
 
         if actor.alive:
@@ -81,6 +82,7 @@ def battle(champions, foes, bag, title="BATTLE"):
                 champion_turn(actor, champions, remaining, bag)
             else:
                 actor.act(champions)
+                actor.after_turn()
             actor.end_turn(active)
             if actor.is_champion:
                 actor.gain(5 + (4 if actor.attacked else 0))

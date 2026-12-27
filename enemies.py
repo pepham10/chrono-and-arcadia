@@ -33,6 +33,16 @@ BOSS_MOVES = {
 }
 
 
+# each boss's own quirk: (first phase, second phase)
+COUNTER_CHANCE = (0.18, 0.32)   # Bone Colossus strikes back when hit
+BUFF_CHANCE = (0.22, 0.34)      # Archmage Veyra empowers herself
+LIFESTEAL = (0.6, 0.9)          # Dread Commander heals from damage dealt
+HEAL_CHANCE = (0.22, 0.28)      # Seraph Emperor heals after a turn...
+HEAL_AMOUNT = (0.035, 0.055)    # ...by this share of max HP
+
+# boss strength (HP and ATK), tuned separately from regular waves
+BOSS_POWER = [0.935, 0.97, 0.79, 0.91]
+
 # what each boss does when it enters its second phase
 PHASE_LINES = {
     "Bone Colossus": "REFORGES its shattered bones!",
@@ -44,6 +54,7 @@ PHASE_LINES = {
 
 class Enemy(Unit):
     is_champion = False
+    def_boost = 1.5
 
     def __init__(self, name, stats, section, boss=False):
         super().__init__(name, *[int(s * random.uniform(0.92, 1.08)) for s in stats])
@@ -56,7 +67,6 @@ class Enemy(Unit):
             self.crit = self.chance
         self.cooldown = 1
         self.taunter = None
-        self.healed = False
         self.phase_two = False
         self.charging = False
 
@@ -71,6 +81,28 @@ class Enemy(Unit):
             self.cooldown = 2
             ui.say(ui.yellow(f"  {self.name}'s charge is broken!"))
 
+    def react(self, attacker):
+        """Bone Colossus may counter, at most once per champion turn."""
+        if (self.key == "Bone Colossus" and self.boss and self.alive and attacker.alive
+                and "stun" not in self.fx and not attacker.was_countered
+                and random.random() < COUNTER_CHANCE[self.phase_two]):
+            attacker.was_countered = True
+            ui.say(ui.paint(f"  {self.name} counters with a bone spur!", "1;33"))
+            self.strike(attacker, 0.6)
+
+    def after_turn(self):
+        """Quirks that trigger once a boss finishes acting."""
+        if not (self.boss and self.alive):
+            return
+        if self.key == "Archmage Veyra" and random.random() < BUFF_CHANCE[self.phase_two]:
+            kind, label = random.choice([("empower", "ATK"), ("def_up", "DEF")])
+            self.fx[kind] = 2
+            ui.say(ui.paint(f"  {self.name} weaves an arcane ward: {label} up for 2 turns!", "1;36"))
+        if (self.key == "Seraph Emperor" and self.hp < self.max_hp
+                and random.random() < HEAL_CHANCE[self.phase_two]):
+            ui.say(ui.paint(f"  Holy light mends {self.name}.", "1;37"))
+            self.heal(int(self.max_hp * HEAL_AMOUNT[self.phase_two]))
+
     def take(self, amount):
         lost = super().take(amount)
         if self.boss and self.alive and not self.phase_two and self.hp < self.max_hp * 0.5:
@@ -80,13 +112,20 @@ class Enemy(Unit):
     def enter_phase_two(self):
         self.phase_two = True
         self.atk = int(self.atk * 1.15)
+        self.defense = int(self.defense * 1.15)
+        self.chance += 0.10  # bleed, debuff, stun or crit
+        if self.effect == "crit":
+            self.crit = self.chance
         self.name = f"{self.key} [2ND PHASE]"
         ui.say(ui.paint(f"\n  >>> {self.key} {PHASE_LINES[self.key]} <<<", "1;" + self.color))
         print(art.aura(self.key, self.area))  # not logged, so it shows only once
         ui.pause()
 
     def strike(self, target, power=1.0, effect=None):
-        hit(self, target, power)
+        dealt = hit(self, target, power)
+        if self.boss and self.key == "Dread Commander" and dealt and self.alive:
+            ui.say(f"  {self.name} drains life from the wound.")
+            self.heal(int(dealt * LIFESTEAL[self.phase_two]))
         if not target.alive:
             return
         if "bastion" in target.fx and self.alive:
@@ -113,11 +152,6 @@ class Enemy(Unit):
         target = next((h for h in targets if "bastion" in h.fx), target)
 
         if self.boss:
-            if self.key == "Seraph Emperor" and not self.healed and self.hp < self.max_hp * 0.35:
-                self.healed = True
-                ui.say(ui.yellow(f"  {self.name} calls on Divine Mercy!"))
-                self.heal(int(self.max_hp * 0.15))
-                return
             if self.charging:
                 self.unleash([h for h in champions if h.alive] if BOSS_MOVES[self.key][2] else targets, target)
                 return
@@ -159,7 +193,8 @@ def make_wave(wave):
     defense, speed = 55 + 6 * w, 100 + 2.5 * w
 
     if wave % 5 == 0:
-        stats = (total_hp * 1.9, atk * 1.2, defense * 1.1, speed * 1.3)
+        bp = BOSS_POWER[area]
+        stats = (total_hp * 1.9 * bp, atk * 1.2 * bp, defense * 1.1, speed * 1.3)
         return [Enemy(section[6], stats, section, boss=True)]
 
     # (name list, possible group sizes, attack multiplier, speed multiplier)

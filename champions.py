@@ -26,6 +26,7 @@ class Champion(Unit):
 
     ult = 0.0          # ultimate charge, 0 to 100. Carries over between waves.
     charge_rate = 0.41 # how fast this class charges
+    was_countered = False
     attacked = False   # did this turn's action damage anything?
 
     def gain(self, amount):
@@ -62,8 +63,13 @@ class Champion(Unit):
 
     def hit(self, target, power=1.0, extra_crit=0.0):
         """A hit that can trigger lifesteal or a shield."""
+        if not self.alive:  # a counterattack can drop someone mid-combo
+            return
         self.attacked = True
         dealt = hit(self, target, power, extra_crit)
+        target.react(self)
+        if not self.alive:
+            return
         if self.alive and self.hp < self.max_hp and random.random() < self.lifesteal:
             ui.say(ui.green("  Lifesteal!"))
             self.heal(max(1, int(dealt * 0.4)))
@@ -118,7 +124,7 @@ class Piercer(Champion):
     scales_text = "Lifesteal from damage dealt."
     role = "Damage. Crits and delays."
     passive_text = "20% chance to crit (double damage). Each hit has a 25% chance to lifesteal (heal 40% of the damage)."
-    base = (900, 214, 85, 125)
+    base = (890, 215, 85, 125)
     lifesteal = 0.25
     specials = [("Twin Guns", "Two shots (95% each) at any targets, +25% crit. Each delays its target 10%.", 3, 0, "twin"),
                 ("Deadeye", "Spend this turn aiming; next turn fire a 220% shot, +35% crit. A stun breaks the aim.", 4, 0, "aim")]
@@ -177,9 +183,9 @@ class Blade(Champion):
     title = "Blade"
     scales_text = "Bleed deals 18-28% of your ATK per turn. Lifesteal from damage dealt."
     role = "Damage. Speed and bleed."
-    passive_text = "Attacks have a 25% chance to bleed. Each hit has a 25% chance to lifesteal (heal 40% of the damage)."
-    base = (1180, 226, 105, 150)
-    lifesteal = 0.25
+    passive_text = "Attacks have a 25% chance to bleed. Each hit has a 30% chance to lifesteal (heal 40% of the damage)."
+    base = (1260, 232, 110, 150)
+    lifesteal = 0.30
     specials = [("Crescent Slash", "Hit all enemies (80% each), 55% chance to bleed each.", 3, 0, "slash"),
                 ("Shadow Veil", "Hide for 1-2 turns: single attacks can't pick you; area moves do half and reveal you. Your next attack or Slash ambushes (+60%) and ends it.", 4, 0, "veil")]
 
@@ -235,7 +241,7 @@ class DarkKnight(Champion):
     scales_text = "Counters from ATK. Shields from your max HP."
     role = "Tank. Control and protection."
     passive_text = "Attacks have a 12% chance to stun. Each hit has a 35% chance to shield you (10% of max HP, 2 turns)."
-    base = (1220, 147, 200, 95)
+    base = (1240, 143, 200, 95)
     shield_chance = 0.35
     def_boost = 1.5
     specials = [("Skull Crush", "160% damage, delays 20%, and stuns (always; 50% on bosses). A stun breaks boss charges.", 3, 0, "crush"),
@@ -338,7 +344,7 @@ class Divine(Champion):
     role = "Support. Healing and shields."
     passive_text = "25% chance each turn to mend the most hurt champion. Regains 12-22 mana a turn."
     base = (1400, 120, 75, 115)
-    heal_power = 0.72  # scales every heal and shield
+    heal_power = 0.75  # scales every heal and shield
     max_mana = 220
     specials = [("Bless", "Heal one champion (about 10-14% of your max HP). On your partner, also moves them 15% up the meter.", 1, 40, "bless"),
                 ("Aegis", "Shield both champions (about 6-8% of your max HP) for 2-5 turns.", 2, 70, "aegis")]

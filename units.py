@@ -6,7 +6,7 @@ import ui
 NAMES = {"atk_down": "ATK down", "def_down": "DEF down", "atk_up": "ATK x2",
          "def_up": "DEF up", "haste": "Haste", "stun": "Stunned",
          "shield": "Shield", "hidden": "Hidden", "taunted": "Taunted", "guard": "Guarding", "tempest": "TEMPEST", "bastion": "BASTION",
-         "mark": "Marked"}
+         "mark": "Marked", "empower": "Empowered"}
 
 
 class Unit:
@@ -26,6 +26,9 @@ class Unit:
         way = "surges forward" if amount > 0 else "is delayed: pushed back"
         ui.say(f"  {self.name} {way} {abs(int(amount * 100))}% on the turn meter.")
 
+    def react(self, attacker):
+        """Runs after a champion's hit. Only some bosses do anything."""
+
     @property
     def alive(self):
         return self.hp > 0
@@ -36,7 +39,7 @@ class Unit:
             value *= 2
         if "atk_down" in self.fx:
             value *= 0.7
-        if "tempest" in self.fx:
+        if "tempest" in self.fx or "empower" in self.fx:
             value *= 1.25
         return value
 
